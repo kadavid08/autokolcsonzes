@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoRent — Premium Admin Dashboard</title>
+    <style>
+        /* --- Modern UI Globals --- */
+        
+         :root {
+            --bg-main: #f8fafc;
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-active: #334155;
+            --accent-primary: #4f46e5;
+            --accent-hover: #4338ca;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-text: #15803d;
+            --warning-bg: #fef9c3;
+            --warning-text: #a16207;
+            --danger-bg: #fee2e2;
+            --danger-text: #b91c1c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+        /* --- Main Layout Grid --- */
+        
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+        /* --- Modern Sidebar --- */
+        
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            width: 260px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            flex-shrink: 0;
+        }
+        
+        .brand {
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 36px;
+            padding-left: 8px;
+        }
+        
+        .brand span {
+            color: #818cf8;
+        }
+        
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .nav-item {
+            color: #94a3b8;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--sidebar-hover);
+            color: #f1f5f9;
+        }
+        
+        .nav-item.active {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        /* --- Central Workspace --- */
+        
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* Top Bar */
+        
+        .top-navbar {
+            background-color: #ffffff;
+            height: 70px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            flex-shrink: 0;
+        }
+        
+        .view-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        /* Tab Content Container */
+        
+        .tab-panel {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 32px;
+            overflow: hidden;
+        }
+        
+        .tab-panel.active {
+            display: flex;
+        }
+        /* --- Modern Toolbar & Controls --- */
+        
+        .control-ribbon {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .input-field {
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            outline: none;
+            min-width: 240px;
+            transition: all 0.2s ease;
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        
+        .btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: #ffffff;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+        
+        .btn-danger {
+            background-color: #fff1f2;
+            color: #e11d48;
+            border-color: #fecdd3;
+        }
+        
+        .btn-danger:hover {
+            background-color: #ffe4e6;
+            border-color: #fda4af;
+        }
+        /* --- Sleek Table Design --- */
+        
+        .table-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .table-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+        }
+        
+        td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tr:hover td {
+            background-color: #f8fafc;
+            cursor: default;
+        }
+        
+        tr.selected td {
+            background-color: #e0e7ff !important;
+            color: #312e81;
+        }
+        /* Pill Badges */
+        
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .pill-szabad {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+        }
+        
+        .pill-berelt {
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+        }
+        
+        .pill-szerviz {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+        }
+        /* --- Footer / Status Bar --- */
+        
+        .bottom-bar {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 12px 32px;
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        /* --- Beautiful Frosted Modals --- */
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 16px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalAppear 0.2s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .input-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        
+        .modal-footer {
+            padding: 16px 24px;
+            background-color: #f8fafc;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="brand">🚗 <span>Auto</span>Rent</div>
+            <ul class="nav-list">
+                <li id="nav-jarmuvek" class="nav-item active" onclick="switchView('jarmuvek')">🚗 Flotta Kezelés</li>
+                <li id="nav-ugyfelek" class="nav-item" onclick="switchView('ugyfelek')">👤 Ügyfél Nyilvántartás</li>
+                <li id="nav-berlesek" class="nav-item" onclick="switchView('berlesek')">📋 Kölcsönzések</li>
+            </ul>
+        </div>
+
+        <div class="main-workspace">
+            <div class="top-navbar">
+                <div class="view-title" id="page-title">Flotta Kezelés</div>
+                <div style="font-size: 13px; font-weight: 500; color: var(--text-muted);">Futtatási környezet: <span style="color:#22c55e; font-weight:600;">Browser Live Engine</span></div>
+            </div>
+
+            <div id="view-jarmuvek" class="tab-panel active">
+                <div class="control-ribbon">
+                    <div class="search-wrapper">
+                        <input type="text" id="search-jarmu" class="input-field" placeholder="Keresés rendszámra, márkára..." onkeyup="renderJarmuvek()">
+                        <button class="btn" onclick="renderJarmuvek()">🔄</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openCarModal(null)">➕ Új jármű rögzítése</button>
+                        <button class="btn" onclick="editSelectedCar()">✏️ Szerkesztés</button>
+                        <button class="btn btn-danger" onclick="deleteSelectedCar()">🗑️ Törlés</button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">ID</th>
+                                    <th>Rendszám</th>
+                                    <th>Gyártmány / Modell</th>
+                                    <th>Évjárat</th>
+                                    <th>Szín</th>
+                                    <th>Kategória</th>
+                                    <th>Napi ár</th>
+                                    <th>Státusz</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jarmuvek-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-ugyfelek" class="tab-panel">
+                <div class="control-ribbon">
+                    <div class="search-wrapper">
+                        <input type="text" id="search-ugyfel" class="input-field" placeholder="Keresés névre, jogosítványra..." onkeyup="renderUgyfelek()">
+                        <button class="btn" onclick="renderUgyfelek()">🔄</button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openCustomerModal(null)">➕ Új ügyfél felvétele</button>
+                        <button class="btn" onclick="editSelectedCustomer()">✏️ Szerkesztés</button>
+                        <button class="btn btn-danger" onclick="deleteSelectedCustomer()">🗑️ Törlés</button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">ID</th>
+                                    <th>Név</th>
+                                    <th>Jogosítvány szám</th>
+                                    <th>Telefonszám</th>
+                                    <th>E-mail cím</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ugyfelek-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-berlesek" class="tab-panel">
+                <div class="control-ribbon">
+                    <div></div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="openRentalModal()">➕ Új bérlés indítása</button>
+                        <button class="btn" style="background-color: #ecfdf5; color: #059669; border-color: #a7f3d0;" onclick="openReturnModal()">✅ Jármű visszahozatal</button>
+                        <button class="btn btn-danger" onclick="deleteSelectedRental()">🗑️ Rekord törlése</button>
+                    </div>
+                </div>
+                <div class="table-card">
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px; text-align: center;">ID</th>
+                                    <th>Rendszám</th>
+                                    <th>Bérlő ügyfél</th>
+                                    <th>Kezdeti dátum</th>
+                                    <th>Visszahozatali dátum</th>
+                                    <th>Bérleti díj</th>
+                                    <th>Megjegyzések</th>
+                                </tr>
+                            </thead>
+                            <tbody id="berlesek-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-bar">
+                <span>🟢 Local database storage module active</span>
+                <span id="metric-counters">Járművek: 0 | Ügyfelek: 0 | Tranzakciók: 0</span>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="modal-car" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header" id="modal-car-title">Új jármű rögzítése</div>
+            <div class="modal-body">
+                <input type="hidden" id="field-car-id">
+                <div class="form-grid-2">
+                    <div class="input-group"><label>Rendszám *</label><input type="text" id="field-car-rendszam" class="input-field" style="min-width: unset;" placeholder="ABC-123"></div>
+                    <div class="input-group"><label>Kategória</label><select id="field-car-kat" class="input-field" style="min-width: unset;"></select></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="input-group"><label>Márka *</label><input type="text" id="field-car-marka" class="input-field" style="min-width: unset;"></div>
+                    <div class="input-group"><label>Modell *</label><input type="text" id="field-car-modell" class="input-field" style="min-width: unset;"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="input-group"><label>Évjárat</label><input type="number" id="field-car-evjarat" class="input-field" style="min-width: unset;" value="2024"></div>
+                    <div class="input-group"><label>Szín</label><input type="text" id="field-car-szin" class="input-field" style="min-width: unset;"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="input-group"><label>Napi ár (Ft) *</label><input type="number" id="field-car-ar" class="input-field" style="min-width: unset;"></div>
+                    <div class="input-group"><label>Állapot</label>
+                        <select id="field-car-allapot" class="input-field" style="min-width: unset;">
+                        <option value="Szabad">Szabad</option>
+                        <option value="Bérelt">Bérelt</option>
+                        <option value="Szervizben">Szervizben</option>
+                    </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal('modal-car')">Mégse</button>
+                <button class="btn btn-primary" onclick="executeSaveCar()">Mentés</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-customer" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header" id="modal-customer-title">Új ügyfél felvétele</div>
+            <div class="modal-body">
+                <input type="hidden" id="field-cust-id">
+                <div class="input-group"><label>Teljes név *</label><input type="text" id="field-cust-nev" class="input-field"></div>
+                <div class="input-group"><label>Jogosítvány szám *</label><input type="text" id="field-cust-jog" class="input-field" placeholder="JK-123456"></div>
+                <div class="input-group"><label>Telefonszám</label><input type="text" id="field-cust-tel" class="input-field"></div>
+                <div class="input-group"><label>E-mail cím</label><input type="text" id="field-cust-email" class="input-field"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal('modal-customer')">Mégse</button>
+                <button class="btn btn-primary" onclick="executeSaveCustomer()">Mentés</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-rental" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">Új bérleti szerződés indítása</div>
+            <div class="modal-body">
+                <div class="input-group"><label>Kölcsönözhető jármű kiválasztása *</label><select id="field-rent-car" class="input-field"></select></div>
+                <div class="input-group"><label>Ügyfél kiválasztása *</label><select id="field-rent-cust" class="input-field"></select></div>
+                <div class="input-group"><label>Kezdő dátum *</label><input type="date" id="field-rent-kezd" class="input-field"></div>
+                <div class="input-group"><label>Megjegyzés</label><input type="text" id="field-rent-megj" class="input-field"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal('modal-rental')">Mégse</button>
+                <button class="btn btn-primary" onclick="executeSaveRental()">Szerződés nyomtatása</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-return" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">Gépjármű leadás és elszámolás</div>
+            <div class="modal-body">
+                <input type="hidden" id="field-return-rent-id">
+                <div class="input-group"><label>Visszahozatal napja *</label><input type="date" id="field-return-veg" class="input-field"></div>
+                <div class="input-group"><label>Fizetendő végösszeg (Ft) *</label><input type="number" id="field-return-ar" class="input-field"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="hideModal('modal-return')">Mégse</button>
+                <button class="btn btn-primary" style="background-color: #059669; border-color: #059669;" onclick="executeSaveReturn()">Lezárás és számlázás</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // System Data Engine (Sourced mapping structures based on adatok.sql)
+        const kategoriak = {
+            1: 'Kompakt',
+            2: 'Középkategória',
+            3: 'Prémium',
+            4: 'SUV',
+            5: 'Kisbusz'
+        };
+
+        let autok = [{
+            id: 1,
+            rendszam: 'ABC-123',
+            marka: 'Toyota',
+            modell: 'Corolla',
+            evjarat: 2022,
+            szin: 'Fehér',
+            ar: 8500,
+            allapot: 'Szabad',
+            kat: 1
+        }, {
+            id: 2,
+            rendszam: 'KEC-441',
+            marka: 'Ford',
+            modell: 'Focus',
+            evjarat: 2021,
+            szin: 'Szürke',
+            ar: 7900,
+            allapot: 'Bérelt',
+            kat: 1
+        }, {
+            id: 3,
+            rendszam: 'BKS-782',
+            marka: 'Volkswagen',
+            modell: 'Passat',
+            evjarat: 2023,
+            szin: 'Fekete',
+            ar: 12000,
+            allapot: 'Szabad',
+            kat: 2
+        }, {
+            id: 4,
+            rendszam: 'HJK-009',
+            marka: 'BMW',
+            modell: '320i',
+            evjarat: 2023,
+            szin: 'Fehér',
+            ar: 22000,
+            allapot: 'Bérelt',
+            kat: 3
+        }, {
+            id: 5,
+            rendszam: 'RZT-554',
+            marka: 'Skoda',
+            modell: 'Octavia',
+            evjarat: 2020,
+            szin: 'Kék',
+            ar: 7500,
+            allapot: 'Szervizben',
+            kat: 1
+        }, {
+            id: 6,
+            rendszam: 'MNP-221',
+            marka: 'Renault',
+            modell: 'Megane',
+            evjarat: 2022,
+            szin: 'Piros',
+            ar: 8200,
+            allapot: 'Szabad',
+            kat: 1
+        }, {
+            id: 7,
+            rendszam: 'TYU-876',
+            marka: 'Toyota',
+            modell: 'RAV4',
+            evjarat: 2023,
+            szin: 'Ezüst',
+            ar: 15000,
+            allapot: 'Szabad',
+            kat: 4
+        }, {
+            id: 8,
+            rendszam: 'PQR-333',
+            marka: 'Mercedes',
+            modell: 'E 220d',
+            evjarat: 2022,
+            szin: 'Fekete',
+            ar: 25000,
+            allapot: 'Szabad',
+            kat: 3
+        }, {
+            id: 9,
+            rendszam: 'XYZ-001',
+            marka: 'Ford',
+            modell: 'Tourneo',
+            evjarat: 2021,
+            szin: 'Fehér',
+            ar: 18000,
+            allapot: 'Szabad',
+            kat: 5
+        }, {
+            id: 10,
+            rendszam: 'DFG-665',
+            marka: 'Hyundai',
+            modell: 'Tucson',
+            evjarat: 2023,
+            szin: 'Kék',
+            ar: 13500,
+            allapot: 'Bérelt',
+            kat: 4
+        }];
+
+        let ugyfelek = [{
+            id: 1,
+            nev: 'Kovács János',
+            tel: '+36301234567',
+            email: 'kovacs.janos@email.hu',
+            jog: 'JK-123456'
+        }, {
+            id: 2,
+            nev: 'Nagy Éva',
+            tel: '+36209876543',
+            email: 'nagy.eva@gmail.com',
+            jog: 'NE-654321'
+        }, {
+            id: 3,
+            nev: 'Szabó Péter',
+            tel: '+36701112233',
+            email: 'szabo.peter@freemail.hu',
+            jog: 'SP-111222'
+        }, {
+            id: 4,
+            nev: 'Horváth Anna',
+            tel: '+36306667788',
+            email: 'horvath.anna@email.hu',
+            jog: 'HA-777888'
+        }, {
+            id: 5,
+            nev: 'Tóth Gábor',
+            tel: '+36205554433',
+            email: 'toth.gabor@citromail.hu',
+            jog: 'TG-999000'
+        }, {
+            id: 6,
+            nev: 'Varga Mária',
+            tel: '+36309998877',
+            email: 'varga.maria@gmail.com',
+            jog: 'VM-333444'
+        }, {
+            id: 7,
+            nev: 'Kiss László',
+            tel: '+36201231231',
+            email: 'kiss.laszlo@outlook.com',
+            jog: 'KL-555666'
+        }];
+
+        let berlesek = [{
+            id: 1,
+            auto_id: 2,
+            ugyfel_id: 1,
+            kezd: '2026-05-20',
+            veg: '2026-05-25',
+            ar: '39500.00',
+            megj: '5 napos bérlés, visszahozva'
+        }, {
+            id: 2,
+            auto_id: 4,
+            ugyfel_id: 3,
+            kezd: '2026-05-28',
+            veg: '–',
+            ar: '–',
+            megj: 'Folyamatban – határidő: 2026-06-04'
+        }, {
+            id: 3,
+            auto_id: 10,
+            ugyfel_id: 5,
+            kezd: '2026-05-29',
+            veg: '–',
+            ar: '–',
+            megj: 'Folyamatban – határidő: 2026-06-02'
+        }];
+
+        let currentSelectedCar = null;
+        let currentSelectedCustomer = null;
+        let currentSelectedRental = null;
+
+        // --- Navigation ---
+        function switchView(viewName) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`nav-${viewName}`).classList.add('active');
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            const headers = {
+                'jarmuvek': 'Flotta Kezelés',
+                'ugyfelek': 'Ügyfél Nyilvántartás',
+                'berlesek': 'Kölcsönzések és Tranzakciók'
+            };
+            document.getElementById('page-title').innerText = headers[viewName];
+        }
+
+        // --- Row Select Logic ---
+        function captureSelection(rowElement, type, identityId) {
+            rowElement.parentNode.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+            rowElement.classList.add('selected');
+
+            if (type === 'car') currentSelectedCar = identityId;
+            if (type === 'customer') currentSelectedCustomer = identityId;
+            if (type === 'rental') currentSelectedRental = identityId;
+        }
+
+        // --- Modal View Management ---
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function refreshCounters() {
+            document.getElementById('metric-counters').innerText = `Járművek: ${autok.length} | Ügyfelek: ${ugyfelek.length} | Tranzakciók: ${berlesek.length}`;
+        }
+
+        // ================= DATA VIEW RENDERING =================
+
+        function renderJarmuvek() {
+            const targetBody = document.getElementById('jarmuvek-tbody');
+            const filterVal = document.getElementById('search-jarmu').value.toLowerCase();
+            targetBody.innerHTML = '';
+            currentSelectedCar = null;
+
+            autok.forEach(carItem => {
+                if (carItem.rendszam.toLowerCase().includes(filterVal) || carItem.marka.toLowerCase().includes(filterVal) || carItem.modell.toLowerCase().includes(filterVal)) {
+                    let row = document.createElement('tr');
+                    row.onclick = function() {
+                        captureSelection(this, 'car', carItem.id);
+                    };
+
+                    let pillStyle = carItem.allapot === 'Szabad' ? 'pill-szabad' : (carItem.allapot === 'Bérelt' ? 'pill-berelt' : 'pill-szerviz');
+
+                    row.innerHTML = `
+                    <td style="text-align:center; font-weight:600; color:var(--text-muted);">${carItem.id}</td>
+                    <td style="font-weight:700; letter-spacing:0.5px;">${carItem.rendszam}</td>
+                    <td style="font-weight:600;">${carItem.marka} ${carItem.modell}</td>
+                    <td>${carItem.evjarat}</td>
+                    <td>${carItem.szin || '–'}</td>
+                    <td>${kategoriak[carItem.kat] || '–'}</td>
+                    <td style="font-weight:600;">${Number(carItem.ar).toLocaleString('hu-HU')} Ft</td>
+                    <td><span class="status-pill ${pillStyle}">${carItem.allapot}</span></td>
+                `;
+                    targetBody.appendChild(row);
+                }
+            });
+            refreshCounters();
+        }
+
+        function renderUgyfelek() {
+            const targetBody = document.getElementById('ugyfelek-tbody');
+            const filterVal = document.getElementById('search-ugyfel').value.toLowerCase();
+            targetBody.innerHTML = '';
+            currentSelectedCustomer = null;
+
+            ugyfelek.forEach(user => {
+                if (user.nev.toLowerCase().includes(filterVal) || user.jog.toLowerCase().includes(filterVal)) {
+                    let row = document.createElement('tr');
+                    row.onclick = function() {
+                        captureSelection(this, 'customer', user.id);
+                    };
+                    row.innerHTML = `
+                    <td style="text-align:center; font-weight:600; color:var(--text-muted);">${user.id}</td>
+                    <td style="font-weight:700;">${user.nev}</td>
+                    <td style="font-family:monospace; font-weight:600;">${user.jog}</td>
+                    <td>${user.tel || '–'}</td>
+                    <td>${user.email || '–'}</td>
+                `;
+                    targetBody.appendChild(row);
+                }
+            });
+            refreshCounters();
+        }
+
+        function renderBerlesek() {
+            const targetBody = document.getElementById('berlesek-tbody');
+            targetBody.innerHTML = '';
+            currentSelectedRental = null;
+
+            berlesek.forEach(rentRecord => {
+                let carData = autok.find(a => a.id === rentRecord.auto_id) || {
+                    rendszam: 'Törölt'
+                };
+                let custData = ugyfelek.find(u => u.id === rentRecord.ugyfel_id) || {
+                    nev: 'Törölt'
+                };
+                let row = document.createElement('tr');
+                row.onclick = function() {
+                    captureSelection(this, 'rental', rentRecord.id);
+                };
+
+                let pricingOutput = rentRecord.ar !== '–' ? `${Number(rentRecord.ar).toLocaleString('hu-HU')} Ft` : '–';
+                let formattedEnd = rentRecord.veg === '–' ? `<span style="color:#f59e0b; font-weight:600;">Aktív bérlet</span>` : rentRecord.veg;
+
+                row.innerHTML = `
+                <td style="text-align:center; font-weight:600; color:var(--text-muted);">${rentRecord.id}</td>
+                <td style="font-weight:700; color:var(--accent-primary);">${carData.rendszam}</td>
+                <td style="font-weight:600;">${custData.nev}</td>
+                <td>${rentRecord.kezd}</td>
+                <td>${formattedEnd}</td>
+                <td style="font-weight:700;">${pricingOutput}</td>
+                <td style="color:var(--text-muted); font-style:italic; font-size:13px;">${rentRecord.megj || '–'}</td>
+            `;
+                targetBody.appendChild(row);
+            });
+            refreshCounters();
+        }
+
+        // ================= DATABASE LOGIC AND CRUD OPERATIONS =================
+
+        // --- CAR REKORD ACTIONS ---
+        function openCarModal(loadedCarObj) {
+            const dropdown = document.getElementById('field-car-kat');
+            dropdown.innerHTML = '';
+            Object.keys(kategoriak).forEach(key => dropdown.innerHTML += `<option value="${key}">${kategoriak[key]}</option>`);
+
+            if (loadedCarObj) {
+                document.getElementById('modal-car-title').innerText = "Jármű specifikáció szerkesztése";
+                document.getElementById('field-car-id').value = loadedCarObj.id;
+                document.getElementById('field-car-rendszam').value = loadedCarObj.rendszam;
+                document.getElementById('field-car-marka').value = loadedCarObj.marka;
+                document.getElementById('field-car-modell').value = loadedCarObj.modell;
+                document.getElementById('field-car-evjarat').value = loadedCarObj.evjarat;
+                document.getElementById('field-car-szin').value = loadedCarObj.szin;
+                document.getElementById('field-car-ar').value = loadedCarObj.ar;
+                document.getElementById('field-car-allapot').value = loadedCarObj.allapot;
+                document.getElementById('field-car-kat').value = loadedCarObj.kat;
+            } else {
+                document.getElementById('modal-car-title').innerText = "Új jármű rögzítése a flottába";
+                document.getElementById('field-car-id').value = '';
+                document.getElementById('field-car-rendszam').value = '';
+                document.getElementById('field-car-marka').value = '';
+                document.getElementById('field-car-modell').value = '';
+                document.getElementById('field-car-evjarat').value = '2024';
+                document.getElementById('field-car-szin').value = '';
+                document.getElementById('field-car-ar').value = '';
+                document.getElementById('field-car-allapot').value = 'Szabad';
+            }
+            showModal('modal-car');
+        }
+
+        function editSelectedCar() {
+            if (!currentSelectedCar) return alert("Hiba: Válasszon ki egy gépjárművet a listából!");
+            let targetCar = autok.find(a => a.id === currentSelectedCar);
+            openCarModal(targetCar);
+        }
+
+        function executeSaveCar() {
+            let rendszam = document.getElementById('field-car-rendszam').value.trim();
+            let marka = document.getElementById('field-car-marka').value.trim();
+            let modell = document.getElementById('field-car-modell').value.trim();
+            let ar = document.getElementById('field-car-ar').value;
+            let mappingId = document.getElementById('field-car-id').value;
+
+            if (!rendszam || !marka || !modell || !ar) return alert("Figyelem: Minden kötelező (*) mező kitöltése elengedhetetlen!");
+
+            if (mappingId) {
+                let matched = autok.find(a => a.id == mappingId);
+                Object.assign(matched, {
+                    rendszam,
+                    marka,
+                    modell,
+                    ar: Number(ar),
+                    evjarat: Number(document.getElementById('field-car-evjarat').value),
+                    szin: document.getElementById('field-car-szin').value,
+                    allapot: document.getElementById('field-car-allapot').value,
+                    kat: Number(document.getElementById('field-car-kat').value)
+                });
+            } else {
+                autok.push({
+                    id: autok.length > 0 ? Math.max(...autok.map(a => a.id)) + 1 : 1,
+                    rendszam,
+                    marka,
+                    modell,
+                    ar: Number(ar),
+                    evjarat: Number(document.getElementById('field-car-evjarat').value),
+                    szin: document.getElementById('field-car-szin').value,
+                    allapot: document.getElementById('field-car-allapot').value,
+                    kat: Number(document.getElementById('field-car-kat').value)
+                });
+            }
+            hideModal('modal-car');
+            renderJarmuvek();
+        }
+
+        function deleteSelectedCar() {
+            if (!currentSelectedCar) return alert("Válasszon ki egy törlendő autót!");
+            let targetCar = autok.find(a => a.id === currentSelectedCar);
+            if (targetCar.allapot === 'Bérelt') return alert("Védelem: Aktív kölcsönzéssel rendelkező járművet nem lehet törölni!");
+
+            if (confirm(`Biztosan eltávolítja a rendszerből a(z) ${targetCar.rendszam} járművet?`)) {
+                autok = autok.filter(a => a.id !== currentSelectedCar);
+                renderJarmuvek();
+            }
+        }
+
+        // --- CLIENT REKORD ACTIONS ---
+        function openCustomerModal(userObj) {
+            if (userObj) {
+                document.getElementById('modal-customer-title').innerText = "Ügyféladatok módosítása";
+                document.getElementById('field-cust-id').value = userObj.id;
+                document.getElementById('field-cust-nev').value = userObj.nev;
+                document.getElementById('field-cust-jog').value = userObj.jog;
+                document.getElementById('field-cust-tel').value = userObj.tel;
+                document.getElementById('field-cust-email').value = userObj.email;
+            } else {
+                document.getElementById('modal-customer-title').innerText = "Új ügyfél regisztráció";
+                document.getElementById('field-cust-id').value = '';
+                document.getElementById('field-cust-nev').value = '';
+                document.getElementById('field-cust-jog').value = '';
+                document.getElementById('field-cust-tel').value = '';
+                document.getElementById('field-cust-email').value = '';
+            }
+            showModal('modal-customer');
+        }
+
+        function editSelectedCustomer() {
+            if (!currentSelectedCustomer) return alert("Válasszon ki egy módosítani kívánt ügyfelet!");
+            let user = ugyfelek.find(u => u.id === currentSelectedCustomer);
+            openCustomerModal(user);
+        }
+
+        function executeSaveCustomer() {
+            let nev = document.getElementById('field-cust-nev').value.trim();
+            let jog = document.getElementById('field-cust-jog').value.trim();
+            let mappingId = document.getElementById('field-cust-id').value;
+
+            if (!nev || !jog) return alert("Név és Jogosítványszám megadása kötelező!");
+
+            if (mappingId) {
+                let matched = ugyfelek.find(u => u.id == mappingId);
+                Object.assign(matched, {
+                    nev,
+                    jog,
+                    tel: document.getElementById('field-cust-tel').value,
+                    email: document.getElementById('field-cust-email').value
+                });
+            } else {
+                ugyfelek.push({
+                    id: ugyfelek.length > 0 ? Math.max(...ugyfelek.map(u => u.id)) + 1 : 1,
+                    nev,
+                    jog,
+                    tel: document.getElementById('field-cust-tel').value,
+                    email: document.getElementById('field-cust-email').value
+                });
+            }
+            hideModal('modal-customer');
+            renderUgyfelek();
+        }
+
+        function deleteSelectedCustomer() {
+            if (!currentSelectedCustomer) return alert("Válasszon ki egy törlendő ügyfelet!");
+            let checkActive = berlesek.some(b => b.ugyfel_id === currentSelectedCustomer && b.veg === '–');
+            if (checkActive) return alert("Hiba: Az ügyfélnek jelenleg futó bérleti szerződése van, nem törölhető!");
+
+            let user = ugyfelek.find(u => u.id === currentSelectedCustomer);
+            if (confirm(`Biztosan törli ${user.nev} ügyfelet?`)) {
+                ugyfelek = ugyfelek.filter(u => u.id !== currentSelectedCustomer);
+                renderUgyfelek();
+            }
+        }
+
+        // --- TRANSACTION / CONTRACT ACTIONS ---
+        function openRentalModal() {
+            const carSelect = document.getElementById('field-rent-car');
+            const custSelect = document.getElementById('field-rent-cust');
+            carSelect.innerHTML = '';
+            custSelect.innerHTML = '';
+
+            let unrentedCars = autok.filter(a => a.allapot === 'Szabad');
+            if (unrentedCars.length === 0) return alert("Nincs szabad gépjármű jelenleg a telephelyen!");
+
+            unrentedCars.forEach(c => carSelect.innerHTML += `<option value="${c.id}">${c.rendszam} — ${c.marka} ${c.modell}</option>`);
+            ugyfelek.forEach(u => custSelect.innerHTML += `<option value="${u.id}">${u.nev} [${u.jog}]</option>`);
+
+            document.getElementById('field-rent-kezd').value = new Date().toISOString().split('T')[0];
+            document.getElementById('field-rent-megj').value = '';
+            showModal('modal-rental');
+        }
+
+        function executeSaveRental() {
+            let auto_id = Number(document.getElementById('field-rent-car').value);
+            let ugyfel_id = Number(document.getElementById('field-rent-cust').value);
+            let kezd = document.getElementById('field-rent-kezd').value;
+            let megj = document.getElementById('field-rent-megj').value;
+
+            if (!kezd) return alert("Kezdő dátum megadása kötelező!");
+
+            berlesek.push({
+                id: berlesek.length > 0 ? Math.max(...berlesek.map(b => b.id)) + 1 : 1,
+                auto_id,
+                ugyfel_id,
+                kezd,
+                veg: '–',
+                ar: '–',
+                megj
+            });
+
+            let targetCar = autok.find(a => a.id === auto_id);
+            if (targetCar) targetCar.allapot = 'Bérelt';
+
+            hideModal('modal-rental');
+            renderBerlesek();
+            renderJarmuvek();
+        }
+
+        // --- CHECK-IN / RETURN OPERATION ---
+        function openReturnModal() {
+            if (!currentSelectedRental) return alert("Válassza ki a lezárandó aktív bérleti sort a táblázatból!");
+            let targetRent = berlesek.find(b => b.id === currentSelectedRental);
+            if (targetRent.veg !== '–') return alert("Hiba: Ez a tranzakció már korábban lezárásra és elszámolásra került!");
+
+            document.getElementById('field-return-rent-id').value = targetRent.id;
+            document.getElementById('field-return-veg').value = new Date().toISOString().split('T')[0];
+
+            let targetCar = autok.find(a => a.id === targetRent.auto_id);
+            let countDays = Math.max(1, Math.round((new Date() - new Date(targetRent.kezd)) / (1000 * 60 * 60 * 24)));
+            document.getElementById('field-return-ar').value = targetCar ? (targetCar.ar * countDays) : 0;
+
+            showModal('modal-return');
+        }
+
+        function executeSaveReturn() {
+            let rentId = document.getElementById('field-return-rent-id').value;
+            let veg = document.getElementById('field-return-veg').value;
+            let ar = document.getElementById('field-return-ar').value;
+
+            if (!veg || !ar) return alert("Adatok megadása kötelező a lezáráshoz!");
+
+            let targetRent = berlesek.find(b => b.id == rentId);
+            if (targetRent) {
+                targetRent.veg = veg;
+                targetRent.ar = Number(ar).toFixed(2);
+                targetRent.megj += " [Visszahozva/Lezárva]";
+
+                let targetCar = autok.find(a => a.id === targetRent.auto_id);
+                if (targetCar) targetCar.allapot = 'Szabad';
+            }
+
+            hideModal('modal-return');
+            renderBerlesek();
+            renderJarmuvek();
+        }
+
+        function deleteSelectedRental() {
+            if (!currentSelectedRental) return alert("Válasszon ki egy törlendő bérlési tranzakciót!");
+            let targetRent = berlesek.find(b => b.id === currentSelectedRental);
+
+            if (confirm("Biztosan véglegesen törli ezt a bérleti rekordot az adatbázis történetből?")) {
+                if (targetRent.veg === '–') {
+                    let targetCar = autok.find(a => a.id === targetRent.auto_id);
+                    if (targetCar) targetCar.allapot = 'Szabad';
+                }
+                berlesek = berlesek.filter(b => b.id !== currentSelectedRental);
+                renderBerlesek();
+                renderJarmuvek();
+            }
+        }
+
+        // --- Core Startup Ignition ---
+        window.onload = function() {
+            renderJarmuvek();
+            renderUgyfelek();
+            renderBerlesek();
+        };
+    </script>
+
+</body>
+
+</html>
